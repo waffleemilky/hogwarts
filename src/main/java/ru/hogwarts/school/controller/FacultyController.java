@@ -1,19 +1,25 @@
 package ru.hogwarts.school.controller;
 
+import org.springframework.data.crossstore.ChangeSetPersister;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.hogwarts.school.model.Faculty;
+import ru.hogwarts.school.model.Student;
+import ru.hogwarts.school.repository.FacultyRepository;
 import ru.hogwarts.school.service.FacultyService;
 
 import java.util.Collection;
+import java.util.List;
 
 @RestController
 @RequestMapping("/faculty")
 public class FacultyController {
     private final FacultyService service;
+    private final FacultyRepository repository;
 
-    public FacultyController(FacultyService service) {
+    public FacultyController(FacultyService service, FacultyRepository repository) {
         this.service = service;
+        this.repository = repository;
     }
 
     @PostMapping
@@ -51,5 +57,21 @@ public class FacultyController {
     @GetMapping("/by-color")
     public Collection<Faculty> findByColor(@RequestParam String color) {
         return service.findByColor(color);
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<Faculty>> search(
+            @RequestParam String query
+    ) {
+        return ResponseEntity.ok(repository.findByNameIgnoreCaseOrColorIgnoreCase(query, query));
+    }
+
+    @GetMapping("/{id}/students")
+    public ResponseEntity<List<Student>> getStudents(@PathVariable long id) {
+        return ResponseEntity.ok(
+                repository.findById(id)
+                        .orElseThrow(() -> new ChangeSetPersister.NotFoundException("Faculty not found"))
+                        .getStudents()
+        );
     }
 }

@@ -9,14 +9,12 @@ import java.util.*;
 @Service
 public class FacultyService {
     private final FacultyRepository facultyRepository;
-    private long lastId = 0;
 
     public FacultyService(FacultyRepository facultyRepository) {
         this.facultyRepository = facultyRepository;
     }
 
     public Faculty create(Faculty faculty) {
-        faculty.setId(++lastId);
         return facultyRepository.save(faculty);
     }
 

@@ -3,19 +3,25 @@ package ru.hogwarts.school.controller;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.*;
+import ru.hogwarts.school.NotFoundException;
+import ru.hogwarts.school.model.Faculty;
 import ru.hogwarts.school.model.Student;
+import ru.hogwarts.school.repository.StudentRepository;
 import ru.hogwarts.school.service.StudentService;
 
 import java.util.Collection;
+import java.util.List;
 
 
 @RestController
 @RequestMapping("/student")
 public class StudentController {
     private final StudentService service;
+    private final StudentRepository repository;
 
-    public StudentController(StudentService service) {
+    public StudentController(StudentService service, StudentRepository repository) {
         this.service = service;
+        this.repository = repository;
     }
 
     @PostMapping
@@ -53,5 +59,22 @@ public class StudentController {
     @GetMapping("/by-age")
     public Collection<Student> findByAge(@RequestParam int age) {
         return service.findByAge(age);
+    }
+
+    @GetMapping("/age-between")
+    public ResponseEntity<List<Student>> getByAgeBetween(
+            @RequestParam int min,
+            @RequestParam int max
+    ) {
+        return ResponseEntity.ok(repository.findByAgeBetween(min, max));
+    }
+
+    @GetMapping("/{id}/faculty")
+    public ResponseEntity<Faculty> getFaculty(@PathVariable long id) {
+        return ResponseEntity.ok(
+                repository.findById(id)
+                        .orElseThrow(() -> new NotFoundException("Student not found"))
+                        .getFaculty()
+        );
     }
 }
