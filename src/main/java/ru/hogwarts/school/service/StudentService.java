@@ -1,6 +1,9 @@
 package ru.hogwarts.school.service;
 
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+import ru.hogwarts.school.NotFoundException;
+import ru.hogwarts.school.model.Faculty;
 import ru.hogwarts.school.model.Student;
 import ru.hogwarts.school.repository.StudentRepository;
 
@@ -38,5 +41,15 @@ public class StudentService {
 
     public Collection<Student> getAll() {
         return studentRepository.findAll();
+    }
+
+    public List<Student> findStudentsByAgeBetween(int minAge, int maxAge) {
+        return studentRepository.findByAgeBetween(minAge, maxAge);
+    }
+
+    public Faculty getStudentFaculty(long studentId) {
+        return studentRepository.findById(studentId)
+                .orElseThrow(() -> new NotFoundException("Student not found"))
+                .getFaculty();
     }
 }

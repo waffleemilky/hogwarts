@@ -19,7 +19,7 @@ public class Faculty {
         this.color = color;
     }
 
-    @OneToMany(mappedBy = "faculty")
+    @OneToMany(mappedBy = "faculty", fetch = FetchType.LAZY)
     private List<Student> students = new ArrayList<>();
 
     public List<Student> getStudents() {

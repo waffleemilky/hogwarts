@@ -1,7 +1,9 @@
 package ru.hogwarts.school.service;
 
 import org.springframework.stereotype.Service;
+import ru.hogwarts.school.NotFoundException;
 import ru.hogwarts.school.model.Faculty;
+import ru.hogwarts.school.model.Student;
 import ru.hogwarts.school.repository.FacultyRepository;
 
 import java.util.*;
@@ -36,5 +38,15 @@ public class FacultyService {
 
     public Collection<Faculty> getAll() {
         return facultyRepository.findAll();
+    }
+
+    public List<Faculty> searchFaculties(String query) {
+        return facultyRepository.findByNameIgnoreCaseOrColorIgnoreCase(query, query);
+    }
+
+    public List<Student> getFacultyStudents(long facultyId) {
+        return facultyRepository.findById(facultyId)
+                .orElseThrow(() -> new NotFoundException("Faculty not found"))
+                .getStudents();
     }
 }

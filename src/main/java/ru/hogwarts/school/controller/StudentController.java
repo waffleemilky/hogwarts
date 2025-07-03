@@ -71,10 +71,6 @@ public class StudentController {
 
     @GetMapping("/{id}/faculty")
     public ResponseEntity<Faculty> getFaculty(@PathVariable long id) {
-        return ResponseEntity.ok(
-                repository.findById(id)
-                        .orElseThrow(() -> new NotFoundException("Student not found"))
-                        .getFaculty()
-        );
+        return ResponseEntity.ok(service.getStudentFaculty(id));
     }
 }

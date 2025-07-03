@@ -60,18 +60,12 @@ public class FacultyController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<Faculty>> search(
-            @RequestParam String query
-    ) {
-        return ResponseEntity.ok(repository.findByNameIgnoreCaseOrColorIgnoreCase(query, query));
+    public ResponseEntity<List<Faculty>> search(@RequestParam String query) {
+        return ResponseEntity.ok(service.searchFaculties(query));
     }
 
     @GetMapping("/{id}/students")
     public ResponseEntity<List<Student>> getStudents(@PathVariable long id) {
-        return ResponseEntity.ok(
-                repository.findById(id)
-                        .orElseThrow(() -> new ChangeSetPersister.NotFoundException("Faculty not found"))
-                        .getStudents()
-        );
+        return ResponseEntity.ok(service.getFacultyStudents(id));
     }
 }
