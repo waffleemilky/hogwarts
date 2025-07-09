@@ -23,8 +23,9 @@ public class StudentService {
         return studentRepository.save(student);
     }
 
-    public Optional<Student> read(long id) {
-        return studentRepository.findById(id);
+    public Student findStudentById(Long id) {
+        return studentRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Student not found"));
     }
 
     public Student update(Student student) {
