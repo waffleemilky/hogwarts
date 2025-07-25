@@ -53,4 +53,16 @@ public class StudentService {
                 .orElseThrow(() -> new NotFoundException("Student not found"))
                 .getFaculty();
     }
+
+    public Integer getTotalStudentsCount() {
+        return studentRepository.getTotalCount();
+    }
+
+    public Double getAverageStudentsAge() {
+        return studentRepository.getAverageAge();
+    }
+
+    public List<Student> getLastFiveStudents() {
+        return studentRepository.findLastFiveStudents();
+    }
 }

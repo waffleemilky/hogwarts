@@ -2,6 +2,8 @@ package ru.hogwarts.school.service;
 
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -67,5 +69,9 @@ public class AvatarService {
         Path filePath = Path.of(avatar.getFilePath());
 
         return new FileSystemResource(filePath);
+    }
+
+    public Page<Avatar> getAllAvatars(Pageable pageable) {
+        return avatarRepository.findAll(pageable);
     }
 }
