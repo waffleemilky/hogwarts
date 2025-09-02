@@ -1,6 +1,7 @@
 package ru.hogwarts.school.service;
 
 import jakarta.transaction.Transactional;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import ru.hogwarts.school.NotFoundException;
 import ru.hogwarts.school.model.Faculty;
@@ -8,9 +9,11 @@ import ru.hogwarts.school.model.Student;
 import ru.hogwarts.school.repository.StudentRepository;
 
 import java.util.*;
+import java.util.logging.Logger;
 
 @Service
 public class StudentService {
+    private final Logger logger = LoggerFactory.getLogger(StudentService.class);
     private final StudentRepository studentRepository;
     private long lastId = 0;
 
@@ -18,22 +21,34 @@ public class StudentService {
         this.studentRepository = studentRepository;
     }
 
-    public Student create(Student student) {
-        student.setId(++lastId);
+    public Student createStudent(Student student) {
+        logger.info("Was invoked method for create student");
+        logger.debug("Creating student: {}", student);
         return studentRepository.save(student);
     }
 
     public Student findStudentById(Long id) {
+        logger.info("Was invoked method for find student by id: {}", id);
+        logger.debug("Searching for student with id: {}", id);
         return studentRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Student not found"));
+                .orElseThrow(() -> {
+                    logger.error("There is not student with id = " + id);
+                    return new NotFoundException("Student not found");
+                });
     }
 
     public Student update(Student student) {
         return studentRepository.save(student);
     }
 
-    public void delete(long id) {
+    public void deleteStudent(Long id) {
+        logger.info("Was invoked method for delete student with id: {}", id);
+        if (!studentRepository.existsById(id)) {
+            logger.warn("Attempt to delete non-existing student with id: {}", id);
+            throw new NotFoundException("Student not found");
+        }
         studentRepository.deleteById(id);
+        logger.debug("Student with id {} was deleted", id);
     }
 
     public Collection<Student> findByAge(int age) {
@@ -44,8 +59,13 @@ public class StudentService {
         return studentRepository.findAll();
     }
 
-    public List<Student> findStudentsByAgeBetween(int minAge, int maxAge) {
-        return studentRepository.findByAgeBetween(minAge, maxAge);
+    public List<Student> findStudentsByAgeBetween(int min, int max) {
+        logger.info("Was invoked method for find students by age between {} and {}", min, max);
+        logger.debug("Searching for students with age range: {} - {}", min, max);
+        if (min > max) {
+            logger.warn("Minimum age {} is greater than maximum age {}", min, max);
+        }
+        return studentRepository.findByAgeBetween(min, max);
     }
 
     public Faculty getStudentFaculty(long studentId) {
