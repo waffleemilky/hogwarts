@@ -9,6 +9,7 @@ import ru.hogwarts.school.repository.FacultyRepository;
 import ru.hogwarts.school.service.FacultyService;
 
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 
 @RestController
@@ -67,5 +68,13 @@ public class FacultyController {
     @GetMapping("/{id}/students")
     public ResponseEntity<List<Student>> getStudents(@PathVariable long id) {
         return ResponseEntity.ok(service.getFacultyStudents(id));
+    }
+
+    @GetMapping("/longest-name")
+    public String getLongestFacultyName() {
+        return FacultyRepository.findAll().stream()
+                .map(Faculty::getName)
+                .max(Comparator.comparingInt(String::length))
+                .orElse("");
     }
 }
