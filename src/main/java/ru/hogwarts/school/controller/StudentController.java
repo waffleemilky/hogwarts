@@ -1,5 +1,6 @@
 package ru.hogwarts.school.controller;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.*;
@@ -93,5 +94,29 @@ public class StudentController {
     @GetMapping("/average-age")
     public Double getAverageAge() {
         return StudentService.getAverageAge();
+    }
+
+    @GetMapping("/print-parallel")
+    public ResponseEntity<String> printStudentsParallel() {
+        try {
+            StudentService.printStudentsParallel();
+            return ResponseEntity.ok("Printing students in parallel mode");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error during parallel printing: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/print-synchronized")
+    public ResponseEntity<String> printStudentsSynchronized() {
+        try {
+            StudentService.printStudentsSynchronized();
+            return ResponseEntity.ok("Printing students in synchronized mode");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error during synchronized printing: " + e.getMessage());
+        }
     }
 }

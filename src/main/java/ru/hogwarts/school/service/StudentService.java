@@ -104,4 +104,70 @@ public class StudentService {
     public List<Student> getLastFiveStudents() {
         return studentRepository.findLastFiveStudents();
     }
+
+    public void printStudentsParallel() {
+        List<Student> students = studentRepository.findAll();
+
+        if (students.size() > 0) System.out.println(students.get(0).getName());
+        if (students.size() > 1) System.out.println(students.get(1).getName());
+
+        List<Thread> threads = new ArrayList<>();
+
+        if (students.size() > 2) {
+            Thread thread1 = new Thread(() -> {
+                if (students.size() > 2) System.out.println(students.get(2).getName());
+                if (students.size() > 3) System.out.println(students.get(3).getName());
+            });
+            threads.add(thread1);
+            thread1.start();
+        }
+
+        if (students.size() > 4) {
+            Thread thread2 = new Thread(() -> {
+                if (students.size() > 4) System.out.println(students.get(4).getName());
+                if (students.size() > 5) System.out.println(students.get(5).getName());
+            });
+            threads.add(thread2);
+            thread2.start();
+        }
+
+        for (Thread thread : threads) {
+            thread.join();
+        }
+    }
+
+    private synchronized void printName(String name) {
+        System.out.println(name);
+    }
+
+    public void printStudentsSynchronized() {
+        List<Student> students = studentRepository.findAll();
+
+        if (students.size() > 0) printName(students.get(0).getName());
+        if (students.size() > 1) printName(students.get(1).getName());
+
+        List<Thread> threads = new ArrayList<>();
+
+        if (students.size() > 2) {
+            Thread thread1 = new Thread(() -> {
+                if (students.size() > 2) printName(students.get(2).getName());
+                if (students.size() > 3) printName(students.get(3).getName());
+            });
+            threads.add(thread1);
+            thread1.start();
+        }
+
+        if (students.size() > 4) {
+            Thread thread2 = new Thread(() -> {
+                if (students.size() > 4) printName(students.get(4).getName());
+                if (students.size() > 5) printName(students.get(5).getName());
+            });
+            threads.add(thread2);
+            thread2.start();
+        }
+
+        for (Thread thread : threads) {
+            thread.join();
+        }
+    }
 }
