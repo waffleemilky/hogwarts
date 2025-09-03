@@ -61,4 +61,12 @@ public class FacultyService {
         logger.debug("Found {} students for faculty {}", faculty.getStudents().size(), facultyId);
         return faculty.getStudents();
     }
+
+    public String getLongestFacultyName() {
+        logger.info("Finding faculty with longest name");
+        return facultyRepository.findAll().stream()
+                .map(Faculty::getName)
+                .max(Comparator.comparingInt(String::length))
+                .orElse("");
+    }
 }

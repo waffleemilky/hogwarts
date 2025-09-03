@@ -10,6 +10,7 @@ import ru.hogwarts.school.repository.StudentRepository;
 
 import java.util.*;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 @Service
 public class StudentService {
@@ -72,6 +73,24 @@ public class StudentService {
         return studentRepository.findById(studentId)
                 .orElseThrow(() -> new NotFoundException("Student not found"))
                 .getFaculty();
+    }
+
+    public List<String> getStudentNamesStartingWithA() {
+        logger.info("Getting students whose names start with A");
+        return studentRepository.findAll().stream()
+                .map(Student::getName)
+                .filter(name -> name.toUpperCase().startsWith("А"))
+                .map(String::toUpperCase)
+                .sorted()
+                .collect(Collectors.toList());
+    }
+
+    public Double getAverageAge() {
+        logger.info("Calculating average age of students");
+        return studentRepository.findAll().stream()
+                .mapToInt(Student::getAge)
+                .average()
+                .orElse(0.0);
     }
 
     public Integer getTotalStudentsCount() {

@@ -77,34 +77,21 @@ public class StudentController {
 
     @GetMapping("/count")
     public ResponseEntity<Integer> getStudentsCount() {
-        return ResponseEntity.ok(studentService.getTotalStudentsCount());
-    }
-
-    @GetMapping("/average-age")
-    public ResponseEntity<Double> getAverageAge() {
-        return ResponseEntity.ok(studentService.getAverageStudentsAge());
+        return ResponseEntity.ok(StudentService.getTotalStudentsCount());
     }
 
     @GetMapping("/last-five")
     public ResponseEntity<List<Student>> getLastFiveStudents() {
-        return ResponseEntity.ok(studentService.getLastFiveStudents());
+        return ResponseEntity.ok(StudentService.getLastFiveStudents());
     }
 
     @GetMapping("/names-starting-with-a")
     public List<String> getStudentNamesStartingWithA() {
-        return StudentRepository.findAll().stream()
-                .map(Student::getName)
-                .filter(name -> name.toUpperCase().startsWith("А"))
-                .map(String::toUpperCase)
-                .sorted()
-                .collect(Collectors.toList());
+        return StudentService.getStudentNamesStartingWithA();
     }
 
     @GetMapping("/average-age")
     public Double getAverageAge() {
-        return StudentRepository.findAll().stream()
-                .mapToInt(Student::getAge)
-                .average()
-                .orElse(0.0);
+        return StudentService.getAverageAge();
     }
 }

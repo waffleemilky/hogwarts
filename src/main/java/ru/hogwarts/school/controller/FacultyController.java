@@ -72,9 +72,6 @@ public class FacultyController {
 
     @GetMapping("/longest-name")
     public String getLongestFacultyName() {
-        return FacultyRepository.findAll().stream()
-                .map(Faculty::getName)
-                .max(Comparator.comparingInt(String::length))
-                .orElse("");
+        return FacultyService.getLongestFacultyName();
     }
 }
